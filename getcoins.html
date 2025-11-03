@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Get Coins - TikTok Simulator</title>
+<style>
+  body {
+    font-family: 'Arial', sans-serif;
+    background: #f8f8f8;
+    margin: 0;
+    padding: 0;
+    min-height: 100vh;
+  }
+  header {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    position: relative;
+    height: 64px;
+    background: #fff;
+    border-bottom: 1px solid #eee;
+  }
+  header h2 {
+    margin: 0;
+    font-size: 20px;
+    font-weight: bold;
+    color: #161823;
+  }
+  .header-right-logo {
+      position: absolute;
+      right: 14px;
+      top: 50%;
+      transform: translateY(-50%);
+      display: flex;
+      align-items: center;
+  }
+  .tiktok-text {
+      font-size: 24px;
+      font-weight: 900;
+      color: #161823;
+      letter-spacing: -1px;
+      margin-right: 5px;
+  }
+  .container {
+    padding: 20px;
+    max-width: 480px;
+    margin: auto;
+  }
+  .balance {
+    background: #fff;
+    border-radius: 10px;
+    padding: 15px;
+    text-align: center;
+    font-size: 22px;
+    font-weight: bold;
+    border: 1px solid #eee;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 6px;
+  }
+  .balance img {
+    width: 24px;
+    height: 24px;
+    vertical-align: middle;
+  }
+  label {
+    display: block;
+    margin-top: 20px;
+    font-weight: bold;
+    color: #333;
+  }
+  input {
+    width: 100%;
+    padding: 10px;
+    margin-top: 6px;
+    border-radius: 8px;
+    border: 1.5px solid #ddd;
+    font-size: 16px;
+    box-sizing: border-box;
+  }
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 12px;
+    margin-top: 20px;
+  }
+  .option {
+    border: 2px solid #ddd;
+    border-radius: 10px;
+    padding: 15px;
+    text-align: center;
+    cursor: pointer;
+    transition: 0.2s;
+    background: #fff;
+  }
+  .option.active {
+    border-color: #ff496c;
+    background: #ffeaf0;
+  }
+  .coin {
+    font-size: 18px;
+    font-weight: bold;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+  }
+  .coin img {
+    width: 22px;
+    height: 22px;
+  }
+  .btn {
+    margin-top: 30px;
+    width: 100%;
+    background: #ff496c;
+    color: #fff;
+    font-size: 18px;
+    padding: 12px;
+    border: none;
+    border-radius: 8px;
+    cursor: pointer;
+  }
+  .popup-box {
+    background: #fff;
+    border-radius: 12px;
+    padding: 22px 26px;
+    text-align: center;
+    font-weight: bold;
+    box-shadow: 0 5px 15px rgba(0,0,0,0.25);
+    max-width: 320px;
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <h2>Get Coins</h2>
+  <div class="header-right-logo">
+      <span class="tiktok-text">TikTok</span>
+  </div>
+</header>
+
+<div class="container">
+  <div class="balance">
+    <img src="https://upload.wikimedia.org/wikipedia/commons/1/1f/TikTok_coin_icon.png" alt="coin">
+    Balance: <span id="balance">63</span>
+  </div>
+
+  <label for="receiver">👤 Recipient Name:</label>
+  <input type="text" id="receiver" placeholder="Leave empty to top up your own account">
+
+  <label for="customCoin">🪙 Number of Coins:</label>
+  <input type="number" id="customCoin" placeholder="Enter coins (e.g. 50)">
+
+  <div class="grid" id="options"></div>
+  <button class="btn" id="rechargeBtn">Recharge</button>
+</div>
+
+<div id="popup" style="display:none; position:fixed; inset:0; background:rgba(0,0,0,0.3); justify-content:center; align-items:center;">
+  <div class="popup-box" id="popupText"></div>
+</div>
+
+<script>
+const PACKAGES = [
+  { coins: 5, price: "$0.09" },
+  { coins: 10, price: "$0.19" }, 
+  { coins: 20, price: "$0.37" }, 
+  { coins: 50, price: "$0.95" },
+  { coins: 70, price: "$1.35" },
+  { coins: 210, price: "$4.05" },
+  { coins: 700, price: "$10.59" },
+  { coins: 1400, price: "$20.99" },
+];
+
+const coinImg = `<img src="https://upload.wikimedia.org/wikipedia/commons/1/1f/TikTok_coin_icon.png" alt="coin">`;
+const balanceKey = 'tiktok_sim_coins_balance_web';
+
+function loadBalance() {
+  const balanceEl = document.getElementById('balance');
+  const stored = localStorage.getItem(balanceKey);
+  balanceEl.innerText = stored ? stored : 63;
+}
+
+function saveBalance(newBalance) {
+  localStorage.setItem(balanceKey, newBalance);
+  document.getElementById('balance').innerText = newBalance;
+}
+
+function renderOptions() {
+  const optionsEl = document.getElementById('options');
+  optionsEl.innerHTML = PACKAGES.map(pkg => `
+    <div class="option" data-coins="${pkg.coins}">
+      <div class="coin">${coinImg} ${pkg.coins}</div>
+      <div class="price">${pkg.price}</div>
+    </div>`).join('');
+}
+
+function showPopup(msg) {
+  const popup = document.getElementById('popup');
+  const text = document.getElementById('popupText');
+  text.innerHTML = msg;
+  popup.style.display = 'flex';
+  setTimeout(() => popup.style.display = 'none', 2500);
+}
+
+document.addEventListener('click', e => {
+  if (e.target.closest('.option')) {
+    document.querySelectorAll('.option').forEach(o => o.classList.remove('active'));
+    const opt = e.target.closest('.option');
+    opt.classList.add('active');
+    document.getElementById('customCoin').value = opt.dataset.coins;
+  }
+});
+
+document.getElementById('rechargeBtn').addEventListener('click', () => {
+  const custom = parseInt(document.getElementById('customCoin').value || 0);
+  const name = document.getElementById('receiver').value.trim();
+  if (!custom || custom <= 0) return showPopup('⚠️ Enter a valid amount!');
+  const bal = parseInt(localStorage.getItem(balanceKey) || 63);
+  saveBalance(bal + custom);
+  if (name)
+    showPopup(`✅ Sent ${custom} coins to <b>${name}</b>`);
+  else
+    showPopup(`🎉 Added ${custom} coins to your balance!`);
+});
+
+window.onload = () => {
+  loadBalance();
+  renderOptions();
+};
+</script>
+
+</body>
+</html>

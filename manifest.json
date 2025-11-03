@@ -1,0 +1,22 @@
+{
+  "name": "TikTok Coins Simulator",
+  "short_name": "Get Coins",
+  "description": "App giả lập nạp xu TikTok để tự sướng, hiển thị giống thật.",
+  "start_url": "index.html",
+  "display": "standalone",
+  "background_color": "#ffffff",
+  "theme_color": "#ff496c",
+  "orientation": "portrait",
+  "icons": [
+    {
+      "src": "https://upload.wikimedia.org/wikipedia/commons/3/3a/TikTok_Icon.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "https://upload.wikimedia.org/wikipedia/commons/3/3a/TikTok_Icon.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}
